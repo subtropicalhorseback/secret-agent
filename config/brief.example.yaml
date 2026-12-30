@@ -1,0 +1,33 @@
+# Shape of config/brief.yaml (the real file is gitignored). Invented values.
+shadow: true                     # shadow runs build everything and send nothing
+recipient: admin                 # admin only; other users are held until a month after cutover
+schedule: {start: "05:45", vpn_wait_until: "06:00", hard_stop: "06:25", deliver_by: "06:30"}
+max_articles: 60
+max_selected_claims: 18
+layout: sections                 # sections (one per interest, capped by max_per_interest) | news (one section, by importance)
+news: {title: "Morning news", words: 2000}
+max_claims_per_doc: 10
+recurrence: {window_days: 7, threshold: 3, max_lines: 3}
+grouping: {cos_min: 0.80}
+novelty: {repeat_cos: 0.90, window_days: 7, repeat_factor: 0.3}
+validate: {c4_mode: log_only}
+compose: {effort: medium}
+today: {enabled: false, canvas_days: 7}   # Today block: calendar + reminders + Canvas ICS (CANVAS_ICS_URL in .env); optional calendars: [ids]
+location:
+  name: "Example County"
+  lat: 40.0
+  lon: -100.0
+  county_fips: "00000"
+  precip_station: "KXXX"         # an NWS station that reports precipitation (K3)
+instruments:
+  ams:                            # USDA AMS MyMarketNews cash reports (needs MARS_API_KEY): the main lines
+    - {name: commodity_a, label: "Commodity A cash", report_id: null}
+  futures:                        # second lines, every one dated
+    widget: {symbol: "XX=F", label: "Widget futures"}
+interests:
+  - {id: ag_policy, label: "Ag policy", priority: 0.95, min_features: 1, words: 70,
+     why: "Ag policy", keywords: ["widget", "tariff", "regulation"], exclude_keywords: []}
+  - {id: world, label: "World", priority: 0.6, min_features: 1, words: 120, why: "World",
+     keywords: ["earthquake", "trade"], exclude_keywords: ["football"]}
+sources:
+  - {id: bbc_world, kind: rss, url: "https://feeds.bbci.co.uk/news/world/rss.xml", agency: "BBC", interests: [world]}

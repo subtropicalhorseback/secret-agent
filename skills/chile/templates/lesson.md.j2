@@ -1,0 +1,39 @@
+**{{ header }}**
+
+# {{ topic }}
+
+{% for p in paragraphs %}
+{{ p }}
+
+{% endfor %}
+## Español — {{ strand_title }}
+
+{% for p in spanish_paragraphs %}
+{{ p }}
+
+{% endfor %}
+| Término | Significado |
+|---|---|
+{% for term, gloss in vocab %}
+| {{ term }} | {{ gloss }} |
+{% endfor %}
+
+{% if items %}
+**{{ items_title }}**
+
+{% for q in items %}
+{{ loop.index }}. {{ q }}
+{% endfor %}
+{% endif %}
+{% if fx_line %}
+
+{{ fx_line }}
+{% endif %}
+
+---
+
+{{ footer }}
+
+**Sources:** {% for g in source_groups %}{{ g.agency }}: {{ g.titles|join('; ') }} ({{ g.domain }}){% if not loop.last %} · {% endif %}{% endfor %}
+
+*Current as of {{ build_date }}.*

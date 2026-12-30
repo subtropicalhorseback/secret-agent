@@ -1,0 +1,6 @@
+# Shape of config/entities.yaml (the real file is gitignored). Canonical names
+# with their aliases, shared by every grounded product. Config entities are
+# active at once; anything else a pipeline meets starts as "proposed".
+entities:
+  "Example Copper Corporation": {kind: company, aliases: ["ECC", "Example Copper"]}
+  "Example Port Authority": {kind: org, aliases: ["EPA port"]}

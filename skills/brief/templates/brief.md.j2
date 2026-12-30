@@ -1,0 +1,53 @@
+{% if weather %}
+## Weather{% if location %} — {{ location }}{% endif %}
+
+| Day | High | Low | Sky |
+|---|---|---|---|
+{% for w in weather %}
+| {{ w.day }} | {{ w.high }} | {{ w.low }} | {{ w.sky }} |
+{% endfor %}
+
+{% for c in conditions %}
+{{ c.text }}
+
+{% endfor %}
+{% endif %}
+{% if markets %}
+## Markets
+
+| | Latest | 7-day | 30-day | As of |
+|---|---|---|---|---|
+{% for m in markets %}
+| {{ m.label }} | {{ m.latest }} | {{ m.d7 }} | {{ m.d30 }} | {{ m.as_of_text }} |
+{% endfor %}
+
+*Cash: USDA AMS. Futures: CME via Yahoo Finance. Hay: USDA AMS weekly {{ hay_state|default('state') }} hay report (USDA NASS monthly when it is missing).*
+
+{% endif %}
+{% for s in sections %}
+## {{ s.title }}
+
+{% for p in s.paragraphs %}
+{{ p.text }} {{ p.tag }}
+
+{% if p.context is defined and p.context %}
+*Context — {{ p.context }}*
+
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% if recurrence %}
+## Recurring
+
+{% for r in recurrence %}
+- {{ r.text }} {{ r.tag }}
+{% endfor %}
+
+{% endif %}
+{% if gap_footer %}
+*{{ gap_footer }}*
+
+{% endif %}
+{% if dagger %}
+*† As carried by an aggregator.*
+{% endif %}

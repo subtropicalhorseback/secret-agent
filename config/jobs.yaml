@@ -1,0 +1,260 @@
+# config/jobs.yaml — the system job registry
+#
+# Every recurring system job is declared here and run by dispatcher.py (one
+# crontab line, every minute). {WORKSPACE} and {VENV} are filled in from
+# chip_config, so this file holds no absolute paths and no household data.
+#
+# WHO MAY CHANGE WHAT
+#   - This file is edited only as a code change (a repair job the admin
+#     approves, or a developer). Chip has no tool that writes it.
+#   - Chip may switch an UNPROTECTED job on or off, or change its schedule.
+#     Those two settings are stored separately in data/job_overrides.json;
+#     the command a job runs can never be changed by a tool.
+#   - protected: true jobs cannot be switched off or rescheduled by anyone
+#     through a tool. The dispatcher also keeps its own hardcoded list.
+#
+# FIELDS
+#   name             unique key
+#   schedule         5-field cron expression
+#   command          what to run (shell)
+#   log              output file, relative to the workspace
+#   enabled          default on/off
+#   protected        see above
+#   runner           "dispatcher" (default) or "cron" (stays in the crontab;
+#                    listed here for display only)
+#   timeout_seconds  default 300; on expiry the job is hard killed and the run
+#                    is recorded as outcome "timeout", not "failed"
+#   max_failures     consecutive failures before one Signal alert (default 3).
+#                    Exactly one alert per failing streak — the job goes quiet
+#                    again until it next succeeds. Tune per job: a five-minute
+#                    job reaches 3 in a quarter of an hour, a nightly one takes
+#                    three days, so they do not want the same number.
+#   env              optional extra environment variables
+#   warn_on_disable  shown to the admin before the job is switched off
+#
+# ROLLBACK
+#   The original per-job crontab lines are kept, commented out, in the user
+#   crontab. To go back: `crontab -e`, uncomment them, and comment out the
+#   single dispatcher line. Nothing here needs changing — the dispatcher just
+#   stops being called. See README "Rolling back the job dispatcher".
+
+- name: signal_watchdog
+  schedule: "*/5 * * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/signal_watchdog.py"
+  log: data/logs/signal_watchdog_cron.log
+  enabled: true
+  protected: true
+  runner: cron
+
+- name: vpn_guard
+  schedule: "*/5 * * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/vpn_guard.py"
+  log: data/logs/vpn_guard_cron.log
+  enabled: true
+  protected: true
+  runner: cron
+
+- name: backup
+  schedule: "0 2 * * *"
+  command: "{WORKSPACE}/backup.sh"
+  log: data/logs/backup.log
+  enabled: true
+  protected: true
+  timeout_seconds: 3600
+  max_failures: 1          # nightly: 3 in a row would be three days blind
+
+- name: vitals
+  schedule: "*/5 * * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/vitals.py"
+  log: data/logs/vitals.log
+  enabled: true
+  protected: false
+  env: {CRON: "1"}
+  warn_on_disable: "The thermal guard stops, and system health readings go stale."
+
+- name: renice_embed
+  schedule: "*/5 * * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/renice_embed.py"   # sudo inside, for renice only
+  log: data/logs/renice_embed.log
+  enabled: true
+  protected: false
+
+- name: dream_cycle
+  schedule: "0 1 * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/dream_cycle.py"
+  log: data/logs/dream_cycle.log
+  enabled: true
+  protected: false
+  timeout_seconds: 3600
+  max_failures: 2
+  warn_on_disable: "Nightly vault classification, memory maintenance and buffer archiving stop."
+
+- name: rotate_exit
+  schedule: "0 */4 * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/rotate_exit.py"
+  log: data/logs/rotate_exit.log
+  enabled: true
+  protected: false
+  max_failures: 2          # every 4h
+
+- name: apt_upgrade
+  schedule: "0 3 * * 0"
+  # 15 Dec 2026: checks before and after, the root wrapper (sudo -n, exact rule, now
+  # --with-new-pkgs), restarts of what holds old libraries, a report for the 07:00 job.
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/apt_upgrade.py"
+  log: data/logs/apt_update.log
+  enabled: true
+  protected: false
+  timeout_seconds: 5400    # apt (up to 50 min) + restarts + the 6-minute re-check
+  max_failures: 1          # weekly; exits 0 when apt fails (the report says so)
+  warn_on_disable: "Security updates stop landing until this is switched back on."
+
+- name: system_check
+  schedule: "0 7 * * *"
+  # 15 Dec 2026: every system and essential-component check; ONE message when an
+  # upgrade report waits or a check newly fails or recovers, else a digest line.
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/system_check.py --daily"
+  log: data/logs/system_check.log
+  enabled: true
+  protected: false
+  timeout_seconds: 900
+  max_failures: 2
+
+- name: pip_report
+  schedule: "0 4 1 * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/pip_report.py"
+  log: data/logs/pip_outdated.log
+  enabled: true
+  protected: false
+  timeout_seconds: 600
+  max_failures: 1          # monthly
+
+- name: browser_housekeeping
+  schedule: "30 4 * * 0"   # Sundays 04:30
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/browser_housekeeping.py"
+  log: data/logs/browser_housekeeping.log
+  enabled: true
+  protected: false
+  timeout_seconds: 900     # may wait up to 10 min for an idle browser
+  max_failures: 2          # weekly
+
+# Grounded documents (spec 4.5). `windowed: true` = the job runs only between its dates, kept in
+# data/job_overrides.json ({"<job>": {"active_from": "YYYY-MM-DD", "active_until": "YYYY-MM-DD"}});
+# with no dates there it stays off. chile_deliver runs at 09:00, clear of the brief.
+- name: chile_build
+  schedule: "0 20 * * *"   # nightly: builds the NEXT lesson day's lesson
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/chile_build.py"
+  log: data/logs/chile_build.log
+  enabled: true
+  windowed: true
+  protected: false
+  timeout_seconds: 2700
+  max_failures: 1
+- name: chile_build_shadow
+  schedule: "0 20 * * *"   # a rehearsal: one new lesson a night, never delivered
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/chile_build.py --shadow"
+  log: data/logs/chile_build_shadow.log
+  enabled: true
+  windowed: true
+  protected: false
+  timeout_seconds: 2700
+  max_failures: 2
+- name: chile_deliver
+  schedule: "0 9 * * 1-5"
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/chile_deliver.py"
+  log: data/logs/chile_deliver.log
+  enabled: true
+  windowed: true
+  protected: false
+  timeout_seconds: 1500
+  max_failures: 1
+  warn_on_disable: "Chile lessons stop arriving and stop going to the shared folder."
+- name: morning_brief
+  schedule: "45 5 * * *"   # 05:45; VPN wait to 06:00, hard stop 06:25, delivery by 06:30
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/morning_brief.py"
+  log: data/logs/morning_brief.log
+  enabled: true            # live from 25 Nov 2026 (job003 switched off)
+  protected: false
+  timeout_seconds: 2700
+  max_failures: 1
+  warn_on_disable: "The morning brief stops arriving."
+- name: threads
+  schedule: "*/15 * * * *"   # memory M2 (21 Dec 2026): thread notes for whoever is due; no-op while THREADS_MODE is off
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/threads_write.py"
+  log: data/logs/threads.log
+  enabled: true
+  protected: false
+  timeout_seconds: 840
+  max_failures: 3
+- name: memory_embed
+  schedule: "20 * * * *"   # memory v2: embed facts that have no vector yet (normally none)
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/memory_embed.py"
+  log: data/logs/memory_embed.log
+  enabled: true
+  protected: false
+  timeout_seconds: 900
+  max_failures: 3
+- name: memory_consolidate
+  schedule: "40 2 * * *"   # OFF 21 Dec 2026: the dream cycle runs dedupe + topic pages as one event (skills/memory_dedupe.py)
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/memory_consolidate.py"
+  log: data/logs/memory_consolidate.log
+  enabled: false
+  protected: false
+  timeout_seconds: 2700
+  max_failures: 3
+# Watches (3 Dec 2026, Phase 5; skills/watches.py): NWS alerts for the configured county (freeze, flood,
+# heat, severe storm; new or upgraded only) and the watch: page/price watches (each at most hourly).
+# Code only, no model. Switched on 3 Dec 2026. VPN down = a quiet skip (vpn_guard
+# already alerts); exit 1 only when the NWS alerts could not be read.
+- name: watches
+  schedule: "*/15 * * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/skills/watches.py --run"
+  log: data/logs/watches.log
+  enabled: true
+  protected: false
+  timeout_seconds: 300
+  max_failures: 4          # every 15 min: an hour of failed NWS reads before one alert
+  warn_on_disable: "NWS freeze/flood/heat/storm alerts and page watches stop."
+
+# Ranch receipts monthly report (3 Dec 2026; skills/receipts.py send_report): an executive
+# summary of the month before, written by code from the record (no model), with a trend chart,
+# emailed to report_to in config/receipts.yaml (which must be one of its forward_from addresses). The
+# one email Chip sends without a yes on Signal. The month picks the book (books by
+# year since 4 Dec: the 1 Jan 2027 run reports December from the 2026 book, which holds the old
+# Q4 receipts). December's report adds the year by line. Phase B (4 Dec) adds the books section from
+# the journal and attaches the year-to-date statements PDF.
+- name: receipts_report
+  schedule: "0 7 1 * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/receipts_report.py"
+  log: data/logs/receipts_report.log
+  enabled: true
+  protected: false
+  timeout_seconds: 300
+  max_failures: 1
+  warn_on_disable: "The monthly receipts report email stops."
+# Books (4 Dec 2026, Phase B; scripts/books_sync.py): every receipt brought in line with the journal
+# nightly. Receipts post themselves when logged or changed; this retries one whose posting failed.
+# Idempotent (nothing to do = nothing posted); what it did, or an error, goes to the digest.
+- name: books_sync
+  schedule: "5 2 * * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/books_sync.py"
+  log: data/logs/books_sync.log
+  enabled: true
+  protected: false
+  timeout_seconds: 600
+  max_failures: 3
+  warn_on_disable: "Receipts whose posting failed stop being retried nightly (they still post when changed)."
+
+# Books month end (4 Dec 2026, Build 3a; scripts/books_month_end.py): on the 1st, after books_sync (02:05)
+# and before the monthly email (07:00), post last month's book depreciation as a year-to-date true-up
+# (Accrual only; tax depreciation is never posted), move the reporting date, check 5110/1890 against the
+# register. A missed month is caught up by the next run. A tie miss is said in the digest, never forced.
+- name: books_month_end
+  schedule: "10 2 1 * *"
+  command: "{VENV}/bin/python3 {WORKSPACE}/scripts/books_month_end.py"
+  log: data/logs/books_month_end.log
+  enabled: true
+  protected: false
+  timeout_seconds: 600
+  max_failures: 3
+  warn_on_disable: "Book depreciation stops posting each month; the statements understate it until a run catches up."

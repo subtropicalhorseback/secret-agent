@@ -1,0 +1,23 @@
+# Shape of config/chile/syllabus.yaml (the real file is gitignored). Invented
+# course: five weekdays, two phases. The loader requires every computed lesson
+# day to have exactly one row, phases covering every lesson, and 3+ anchors each.
+course:
+  title: "Example Country Course"
+  start: 2030-01-07
+  end: 2030-01-11
+  skip: []
+  audience: adult learners
+  section_audience: "adult learners studying the country"
+  footer: "Prepared for an example course."
+  drive_from_lesson: 1
+  spanish_variety: "Spanish"
+  section_words: [180, 260]
+phases:
+  - {n: 1, title: "Land", lessons: [1, 3], strand: "description; present tense", round: 2}
+  - {n: 2, title: "History", lessons: [4, 5], strand: "narration; past tenses", round: 3}
+lessons:
+  - {n: 1, topic: "The shape of the country", anchors: ["geography", "coastline", "regions"]}
+  - {n: 2, topic: "Mountains and earthquakes", anchors: ["mountains", "earthquakes", "plate tectonics"]}
+  - {n: 3, topic: "Rivers and water", anchors: ["rivers", "irrigation", "lakes"]}
+  - {n: 4, topic: "Founding", anchors: ["independence", "founders", "first constitution"]}
+  - {n: 5, topic: "Review", dated: true, anchors: ["geography", "history", "politics"]}

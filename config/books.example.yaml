@@ -1,0 +1,421 @@
+# config/books.example.yaml: the SHAPE of config/books.yaml with INVENTED values (tracked, public).
+# Copy to config/books.yaml (gitignored) and put the owner's own values there; skills/books_config.py
+# reads it. Every key here is read by the books code; the tests run on this file.
+workbook_prefix: RANCH
+ranch_name: Example Ranch
+owner_name: the owner
+tax_preparer: Acme Tax
+tax_preparer_short: Acme
+enterprises:
+  Cow-calf: Beef
+  Freezer beef: Beef
+  Hay: ''
+  Eggs: ''
+  Woodworking: ''
+  Infrastructure: ''
+  Pigs: ''
+closed_enterprises:
+- Pigs
+reported_apart:
+- Infrastructure
+part_enterprise:
+  1200: Freezer beef
+  1500: Cow-calf
+schedule_c_enterprise: Woodworking
+loan_costs_d:
+- reask
+- D1 loan costs
+text:
+  apart_short: Infrastructure
+  import_source: Imported from the owner's earlier workbook and the prior year's export; receipts Chip reads are posted on
+    top.
+  bridge_sched_c: less Woodworking (kept off Schedule F)
+  bridge_interest: '  loan interest (as the prior year''s record kept it)'
+  bridge_fees: '  bank fees'
+  note_2025: '  (The first year is the earlier record as kept.)'
+  stmt_note_2025: The first year is the earlier record as kept.
+  stmt_last_year_2025: ' (the earlier record as kept)'
+  schedule_c_word: woodwork
+  hours_enterprise_hint: hay making and baling = Hay; cattle raised for beef = Freezer beef; breeding stock and calving = Cow-calf;
+    hens = Eggs; shop work = Woodworking; fences, barns and building the place = Infrastructure
+  bridge_net: "Prior-year net income (loss), all enterprises"
+  bridge_farm_costs: "Prior-year farm costs (everything else)"
+  bridge_draw: "  owner draws (the prior record counted them in the P&L)"
+  bridge_kept_out: "the loans are kept out of these books"
+  bridge_title: "The prior year's record against the opening balances (a report; nothing here is posted)"
+  bridge_accounts: "Balance-sheet accounts the prior record kept at year end"
+  bridge_report_head: "The prior year's record against the opening:"
+  bridge_tool: "the prior year's record against the first posted book's opening"
+  early_book: "the earlier record as kept"
+  tool_prior_year: "The first year is the earlier record as kept."
+  contractor_forms: "forms per the owner's policy"
+  journal_funding: "(Owner contributions when the owner paid)"
+  balance_note: "Cash and statement balances are not on this sheet. Accounts not kept in these books are not shown."
+  stmt_balance_scope: "accounts not kept in these books are not shown."
+  credit_source: "Bought on credit (payables)"
+  tax_start_why: ""
+  tax_start_src: ""
+  tax_1720: "a service plan paid in advance is spread over its term, not MACRS"
+  tax_weld: "farm equipment bought new (5-year); a share used in another of the owner's activities belongs to that activity"
+bridge:   # the prior-year export's own labels the bridge reads (books.bridge_2025)
+  categories:
+    interest: "Loan interest"
+    fees: "Service fees"
+    draw: "Owner draws"
+  skip_accounts: ["Cash", "Owner equity"]
+tax:
+  start_d: 1
+  utv_words:
+  - utv
+  - side-by-side
+  repair_items:
+  - match: shed door
+    reason: no in-service date; treated as a repair
+project_model:
+  inputs:
+    feeder_price_lb:
+    - 2.627
+    - 4.788
+    - 5.598
+    - $/lb
+    - EXAMPLE (invented)
+    - Feeder purchase price (per lb)
+    grain_cost_head:
+    - 2480
+    - 3330
+    - 6200
+    - $/steer
+    - EXAMPLE (invented)
+    - Grain finish per steer
+    fed_price_lb:
+    - 1.35
+    - 1.576
+    - 3.2
+    - $/lb live
+    - EXAMPLE (invented)
+    - Fed-cattle cash price
+    share_price_hlb:
+    - 4.892
+    - 5.99
+    - 9.823
+    - $/hanging lb
+    - EXAMPLE (invented)
+    - Share price, blended gross
+    elite_price_hlb:
+    - 11.642
+    - 13.4
+    - 15.716
+    - $/hanging lb
+    - EXAMPLE (invented)
+    - Premium share price
+    sell_through:
+    - 0.557
+    - 0.976
+    - 1.199
+    - fraction
+    - EXAMPLE (invented)
+    - Share sell-through
+    hanging_wt:
+    - 494
+    - 499
+    - 1055
+    - lb
+    - EXAMPLE (invented)
+    - Hanging weight
+    processing_head:
+    - 780
+    - 1640
+    - 1820
+    - $/steer
+    - EXAMPLE (invented)
+    - Ranch-paid processing per steer
+    hay_price:
+    - 68
+    - 79
+    - 232
+    - $/bale
+    - EXAMPLE (invented)
+    - Hay price
+    hay_lb_day:
+    - 9
+    - 11
+    - 16
+    - lb/head/day
+    - EXAMPLE (invented)
+    - Hay consumption
+    hay_days:
+    - 58
+    - 121
+    - 138
+    - days/yr
+    - EXAMPLE (invented)
+    - Hay-feeding days
+    acres_per_au:
+    - 1.242
+    - 1.638
+    - 2.269
+    - acres/AU
+    - EXAMPLE (invented)
+    - Pasture carrying capacity
+    conc_heifer:
+    - 0.583
+    - 0.799
+    - 1.207
+    - fraction
+    - EXAMPLE (invented)
+    - Conception, first-calf heifers
+    conc_cow:
+    - 0.683
+    - 0.987
+    - 1.048
+    - fraction
+    - EXAMPLE (invented)
+    - Conception, mature cows
+    yearling_bull:
+    - 0.484
+    - 0.796
+    - 1.286
+    - x
+    - EXAMPLE (invented)
+    - Yearling-bull factor
+    young_heifer:
+    - 0.646
+    - 0.853
+    - 0.937
+    - x
+    - EXAMPLE (invented)
+    - Young-heifer factor
+    calf_loss:
+    - 0.028
+    - 0.098
+    - 0.173
+    - fraction
+    - EXAMPLE (invented)
+    - Calving loss / dystocia
+    death_loss:
+    - 0.006
+    - 0.018
+    - 0.024
+    - per head/yr
+    - EXAMPLE (invented)
+    - Death loss
+    weaned_price:
+    - 1700
+    - 2890
+    - 3410
+    - $/calf
+    - EXAMPLE (invented)
+    - Weaned calf price
+    cull_cow:
+    - 4200
+    - 5040
+    - 6440
+    - $/head
+    - EXAMPLE (invented)
+    - Cull cow value
+    cull_bull:
+    - 6460
+    - 7480
+    - 15600
+    - $/head
+    - EXAMPLE (invented)
+    - Cull bull value
+    heifer_value:
+    - 5510
+    - 5700
+    - 8930
+    - $/head
+    - EXAMPLE (invented)
+    - Breeding heifer/cow value
+    bull_value:
+    - 5210
+    - 5720
+    - 7800
+    - $/head
+    - EXAMPLE (invented)
+    - Young bull value
+    pair_value:
+    - 5520
+    - 7590
+    - 9890
+    - $/pair
+    - EXAMPLE (invented)
+    - Proven pair value
+    bull_cost:
+    - 11200
+    - 13600
+    - 24500
+    - $/bull
+    - EXAMPLE (invented)
+    - Replacement bull
+    vet_head:
+    - 52
+    - 172
+    - 332
+    - $/head/yr
+    - EXAMPLE (invented)
+    - Vet and supplies per head
+    bse_cost:
+    - 97
+    - 622
+    - 666
+    - $/exam
+    - EXAMPLE (invented)
+    - Breeding soundness exam
+    et_cost:
+    - 2890
+    - 4760
+    - 5440
+    - $/recipient
+    - EXAMPLE (invented)
+    - Embryo transfer
+    et_rate:
+    - 0.466
+    - 0.524
+    - 0.794
+    - fraction
+    - EXAMPLE (invented)
+    - ET pregnancy rate
+    ai_cost:
+    - 80
+    - 369
+    - 442
+    - $/service
+    - EXAMPLE (invented)
+    - AI per service
+    ai_rate:
+    - 0.577
+    - 0.601
+    - 0.899
+    - fraction
+    - EXAMPLE (invented)
+    - AI conception per service
+    overhead:
+    - 10200
+    - 13600
+    - 20200
+    - $/yr
+    - EXAMPLE (invented)
+    - Fixed ranch overhead
+    note_apr:
+    - 0.0
+    - 0.058
+    - 0.097
+    - APR
+    - EXAMPLE (invented)
+    - Equipment note rate
+    discount:
+    - 0.061
+    - 0.088
+    - 0.1
+    - rate
+    - EXAMPLE (invented)
+    - Discount rate
+  defaults:
+    seed: 12345
+    iterations: 10000
+    start_year: 2031
+    years: 10
+    distribution: pert
+    inputs: {}
+    herd:
+      head_ceiling: 30
+      base_acres: 11.634
+      restoration_acres:
+        2031: 6
+        2033: 2
+      bale_lb: 800
+      feeder_weight: 449
+      dress: 0.454
+      exposure_month: 6
+      min_heifer_months: 17
+      young_heifer_months: 12
+      yearling_bull_months: 19
+      min_harvest_months: 18
+      cow_herd_max: 15
+      sire_years: 5
+      breeding_life: 8
+      first_calf_loss_mult: 1.8
+      au:
+        cow: 1.0
+        bull: 1.45
+        yearling: 0.5
+        feeder: 0.6
+    options:
+      A:
+        label: A  Keep breeding stock
+        breeders: keep
+        calves: beef
+        heifer_calves: retain
+        feeders: true
+        max_feeders: 8
+      B:
+        label: B  Bought feeders only
+        breeders: sell
+        feeders: true
+        max_feeders: 25
+      C:
+        label: C  Embryo-transfer mix
+        breeders: keep
+        calves: beef
+        heifer_calves: sell
+        feeders: true
+        max_feeders: 8
+        et_year: 2033
+        ai_from: 2034
+        sell_originals: 2036
+      D:
+        label: D  Sell weaned calves
+        breeders: keep
+        calves: wean
+        heifer_calves: retain
+        feeders: false
+        max_feeders: 6
+    tax:
+      rate: 0.34
+    target:
+    - 73200
+    - 94100
+    equipment:
+      package_total: 151700
+      in_service: '2030-06-01'
+      items:
+        baler:
+          match:
+          - baler
+          assumed: 52000
+          life: 7
+          financed: true
+        mower:
+          match:
+          - mower
+          - disc mower
+          assumed: 12400
+          life: 6
+          financed: true
+        barn:
+          match:
+          - barn
+          - hay barn
+          assumed: 81000
+          life: 20
+          financed: false
+        scale:
+          match:
+          - scale
+          - livestock scale
+          assumed: 6300
+          life: 8
+          financed: false
+    note:
+      principal: null
+      months: 42
+      end_year: 2034
+      match:
+      - baler
+      - equipment note
+    animals: {}
+  text:
+    not_modelled: other enterprises
+    offset_income: other income
+    options_text: 'over 10 years: A keep breeding stock, B bought feeders only, C an embryo-transfer mix, D sell weaned calves'

@@ -1,0 +1,55 @@
+# chip-browser.service — Chip's live browser, isolated (template: replace /opt/chip and User=chip with your own).
+#
+# The browser opens pages chosen by a model, so the unit is built for the day a page takes it over. It is an
+# ALLOWLIST: the disk Chip lives on and /run are empty inside the unit except for what is bound back below, so a new
+# folder, database or key file is out of reach without anyone remembering to add it to a list. A list of hidden paths
+# also fails quietly: a hidden folder that is deleted and made again (a daemon's /run folder on every restart, a file
+# saved by rename) comes back visible.
+#
+# Check it from the inside at any time: the service answers {"op": "isolation"} on its socket by testing every path
+# again, and skills/system_check.py asks it daily.
+[Unit]
+Description=Chip live browser (Playwright + system Chromium, one-time take-the-wheel links)
+After=network.target
+
+[Service]
+Environment=CHIP_WORKSPACE=/opt/chip
+Type=simple
+User=chip
+WorkingDirectory=/opt/chip
+ExecStart=/opt/chip/venv/bin/python3 /opt/chip/skills/browser_service.py
+Restart=on-failure
+RestartSec=10
+MemoryMax=3G
+CPUQuota=300%
+
+# ── what it sees ──
+# If Chip lives on its own disk, hide the whole mount rather than the one folder.
+TemporaryFileSystem=/opt/chip:ro /run:ro
+BindReadOnlyPaths=/opt/chip/venv /opt/chip/skills
+BindPaths=/opt/chip/data/browser_profiles /run/chip
+# /home, /root and /run/user are empty too; Chromium's caches go to the private /tmp
+ProtectHome=tmpfs
+Environment=HOME=/tmp
+PrivateTmp=yes
+InaccessiblePaths=-/var/log
+ProtectSystem=strict
+ReadWritePaths=/opt/chip/data/browser_profiles /run/chip
+
+# ── what it can do ──
+# Its own user namespace: without it, a process of the same user can open /proc/<another pid>/root and walk around
+# everything above, or read that process's memory.
+PrivateUsers=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+# Not set, on purpose: RestrictNamespaces (Chromium's own sandbox is built from namespaces), MemoryDenyWriteExecute
+# (its JavaScript engine compiles code) and PrivatePIDs (Chip clears stale profile locks by process id).
+
+[Install]
+WantedBy=multi-user.target

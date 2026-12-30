@@ -1,0 +1,11 @@
+# Shape of config/chile/sources.yaml (gitignored). Domain allowlist for lesson
+# sources: fetch refuses any URL outside it. Subdomains of a listed domain count.
+# lead_only domains may be fetched, but a lesson must also cite at least 2
+# publishers that are not lead_only.
+domains:
+  example-library.invalid: "Example National Library"
+  example-stats.invalid: "Example Statistics Office"
+  example-news.invalid: "Example News"
+lead_only: [example-wiki.invalid]
+# Preferred sites: the topic is also searched on each of these (site: queries).
+search_sites: [example-library.invalid, example-news.invalid]
